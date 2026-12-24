@@ -1,0 +1,49 @@
+---
+name: Test
+
+# The tests under tests/ need a live tenant, so they do not run here. The offline
+# suite runs those same files against fake tenant commands and expects known-bad
+# responses to fail.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pester:
+    name: Pester
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Every test file declares #Requires -Modules Maester, which brings in Pester 5
+      # and Microsoft.Graph.Authentication as its own dependencies.
+      - name: Install Maester
+        shell: pwsh
+        run: Install-Module Maester -Scope CurrentUser -Force -SkipPublisherCheck -MinimumVersion 2.0.0
+
+      - name: Run the offline tests
+        shell: pwsh
+        run: |
+          Import-Module Maester
+          Invoke-Pester ./offline-tests -CI
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pester-results
+          path: testResults.xml
+          if-no-files-found: ignore
