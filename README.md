@@ -5,9 +5,8 @@ Custom [Maester](https://maester.dev) tests focused on Microsoft 365 Copilot sec
 [Maester](https://github.com/maester365/maester) is a PowerShell-based test framework for Microsoft 365 security configuration. This repository extends it with tests specific to the controls that change Copilot's blast radius:
 
 - Sensitivity labels, including ones for files.
-- Restricted SharePoint search enabled.
+- Restricted Content Discovery on the SharePoint sites you choose.
 - Microsoft Purview audit logging, which records `CopilotInteraction` events.
-- Copilot opt-out/opt-in alignment with tenant policy.
 
 ## Status
 
@@ -36,13 +35,15 @@ The label test needs [`SensitivityLabel.Read`](https://learn.microsoft.com/graph
 
 The audit test needs Exchange Online, from the `ExchangeOnlineManagement` module, and is skipped without it.
 
+The Restricted Content Discovery test needs a list of sites and a SharePoint Online connection. See [how to set it up](docs/docs/tests/restricted-content-discovery.md). It is skipped until you give it a list.
+
 ## Tests included
 
 | Test file                                                | Control checked                                                                                               |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `tests/Test-CopilotSensitivityLabels.Tests.ps1`          | At least three sensitivity labels are enabled, not counting parent labels, and at least one applies to files. |
 | `tests/Test-CopilotAuditLogging.Tests.ps1`               | The unified audit log is recording events.                                                                    |
-| `tests/Test-CopilotRestrictedSharePointSearch.Tests.ps1` | Restricted SharePoint Search configuration follows tenant policy.                                             |
+| `tests/Test-CopilotRestrictedContentDiscovery.Tests.ps1` | The SharePoint sites you list have Restricted Content Discovery on.                                           |
 
 The label test does not check that the labels are published to users, or that your files carry one.
 

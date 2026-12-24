@@ -8,4 +8,4 @@ See the [Readme on GitHub](https://github.com/LukeEvansTech/maester-copilot-test
 
 - [Sensitivity labels](tests/sensitivity-labels.md)
 - [Audit logging](tests/audit-logging.md)
-- [Restricted SharePoint search](tests/restricted-search.md)
+- [Restricted Content Discovery](tests/restricted-content-discovery.md)
