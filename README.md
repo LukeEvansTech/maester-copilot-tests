@@ -6,7 +6,7 @@ Custom [Maester](https://maester.dev) tests focused on Microsoft 365 Copilot sec
 
 - Sensitivity labels, including ones for files.
 - Restricted SharePoint search enabled.
-- Microsoft Purview audit logging enabled and capturing `CopilotInteraction` events.
+- Microsoft Purview audit logging, which records `CopilotInteraction` events.
 - Copilot opt-out/opt-in alignment with tenant policy.
 
 ## Status
@@ -16,7 +16,7 @@ Early — public seed of an ongoing project. Tests follow the Maester custom-tes
 ## Install
 
 ```powershell
-Install-Module Maester
+Install-Module Maester, ExchangeOnlineManagement
 git clone https://github.com/LukeEvansTech/maester-copilot-tests.git
 cd maester-copilot-tests
 ```
@@ -25,6 +25,7 @@ cd maester-copilot-tests
 
 ```powershell
 Import-Module Maester
+Connect-ExchangeOnline
 Connect-MgGraph -Scopes ((Get-MtGraphScope) + 'SensitivityLabel.Read')
 Invoke-Maester -Path ./tests
 ```
@@ -33,12 +34,14 @@ Or include this folder alongside your existing Maester custom-tests folder and r
 
 The label test needs [`SensitivityLabel.Read`](https://learn.microsoft.com/graph/api/tenantdatasecurityandgovernance-list-sensitivitylabels), which `Connect-Maester` does not request and an administrator must consent to. That API is only available in the global Microsoft cloud.
 
+The audit test needs Exchange Online, from the `ExchangeOnlineManagement` module, and is skipped without it.
+
 ## Tests included
 
 | Test file                                                | Control checked                                                                                               |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `tests/Test-CopilotSensitivityLabels.Tests.ps1`          | At least three sensitivity labels are enabled, not counting parent labels, and at least one applies to files. |
-| `tests/Test-CopilotAuditLogging.Tests.ps1`               | Unified audit log is enabled at the tenant level (precondition for Copilot interaction auditing).             |
+| `tests/Test-CopilotAuditLogging.Tests.ps1`               | The unified audit log is recording events.                                                                    |
 | `tests/Test-CopilotRestrictedSharePointSearch.Tests.ps1` | Restricted SharePoint Search configuration follows tenant policy.                                             |
 
 The label test does not check that the labels are published to users, or that your files carry one.
