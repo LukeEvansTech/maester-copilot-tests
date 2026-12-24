@@ -1,23 +1,30 @@
 # Contributing
 
-Thanks for your interest in contributing to the **PSReddit Project**.
+Thanks for helping with maester-copilot-tests. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-Whether it's a bug report, new feature, correction, or additional documentation, your feedback and contributions are appreciated.
+## Reporting a problem
 
-Please read through this document before submitting any issues or pull requests to ensure all the necessary information is provided to effectively respond to your bug report or contribution.
+Open an issue with the test name, your Maester and PowerShell versions, and the result you expected. Remove anything that identifies a person, a site or your tenant first.
 
-Please note there is a code of conduct, please follow it in all your interactions with the project.
+These tests have only been run against made-up responses. If you run one in a live tenant, please say whether the result was right.
 
-## Reporting Bugs/Feature Requests
+## Adding or changing a test
 
-## Contributing via Pull Requests
+Each test needs:
 
-## Finding contributions to work on
+1. A `tests/Test-Copilot*.Tests.ps1` file, tagged as [`README.md`](../README.md#contributing) describes.
+2. A file in `offline-tests/` that shows the test both passing and failing.
+3. A page in `docs/docs/tests/`, an entry in `docs/zensical.toml` and a row in the `README.md` table.
+4. A link to the Microsoft Learn page for the setting it reads.
 
-## Code of Conduct
+A test that cannot read its setting must be skipped or fail. It must never pass.
 
-This project has a [Code of Conduct](CODE_OF_CONDUCT.md).
+Then run the offline tests. They need Pester 5 and Maester but no sign-in, and they also run on every pull request:
+
+```powershell
+Invoke-Pester ./offline-tests
+```
 
 ## Licensing
 
-See the [LICENSE](LICENSE.txt) file for our project's licensing.
+Contributions are released under the [MIT licence](../LICENSE).
