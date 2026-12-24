@@ -1,4 +1,4 @@
-#Requires -Modules Pester, Maester
+﻿#Requires -Modules Pester, Maester
 
 BeforeDiscovery {
     $script:tag = @('Copilot', 'Purview', 'AuditLogging')
@@ -7,10 +7,23 @@ BeforeDiscovery {
 Describe 'Microsoft 365 Copilot — Purview audit logging' -Tag $script:tag {
 
     Context 'Unified audit log' {
-        It 'is enabled at the tenant level' {
-            $config = Invoke-MgGraphRequest -Method GET -Uri '/v1.0/security/auditLog/queries?$top=1'
-            { Invoke-MgGraphRequest -Method GET -Uri '/v1.0/security/auditLog/queries?$top=1' } | Should -Not -Throw -Because 'CopilotInteraction events are written to the unified audit log; if it is off, there is no Copilot audit trail.'
-            $config | Should -Not -BeNullOrEmpty
+        It 'is recording events' {
+            # Only Exchange Online reports this. Security & Compliance PowerShell always says False:
+            # https://learn.microsoft.com/purview/audit-log-enable-disable
+            if (-not (Test-MtConnection ExchangeOnline)) {
+                Set-ItResult -Skipped -Because 'it needs a connection to Exchange Online.'
+                return
+            }
+
+            # With both services connected, the plain command name runs whichever connected last.
+            $exchange = Get-ConnectionInformation |
+                Where-Object { $_.State -eq 'Connected' -and -not $_.IsEopSession } |
+                Select-Object -Last 1
+            $module = Split-Path -Path $exchange.ModuleName -Leaf
+            $config = & "$module\Get-AdminAuditLogConfig"
+
+            $config.UnifiedAuditLogIngestionEnabled |
+                Should -BeTrue -Because 'CopilotInteraction events are written to the unified audit log, and nothing is recorded while it is off.'
         }
     }
 }
